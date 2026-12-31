@@ -41,6 +41,20 @@ export class AniManCdkStack extends cfn.Stack {
     const functions = this.createLambdas(table, topics, logGroup, parameter, loanApiFunction);
     this.setErrorAlarm(logGroup, config);
 
+    const playerRead = new LlrtFunction(this, 'PlayerRead', {
+      entry: '../app/src/handlers/player-read/handler.ts',
+      handler: 'handler',
+      logGroup,
+      timeout: cfn.Duration.seconds(30),
+      loggingFormat: LoggingFormat.JSON,
+    });
+    table.grantReadData(playerRead);
+    parameter.grantRead(playerRead);
+    new cfn.CfnOutput(this, 'PlayerReadFunctionName', {
+      value: playerRead.functionName,
+      exportName: 'bounan:PlayerReadFunctionName',
+    });
+
     this.out('Config', config);
     this.export({
       AlertEmail: config.alertEmail,
