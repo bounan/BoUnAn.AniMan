@@ -41,7 +41,6 @@ export class AniManCdkStack extends cfn.Stack {
     const functions = this.createLambdas(table, topics, logGroup, parameter, loanApiFunction);
     this.setErrorAlarm(logGroup, config);
 
-    this.out('Config', config);
     this.export({
       AlertEmail: config.alertEmail,
       LoanApiFunctionArn: loanApiFunction.functionArn,
@@ -246,11 +245,6 @@ export class AniManCdkStack extends cfn.Stack {
     topics[RequiredTopic.SceneRecognised].grantPublish(functions[LambdaHandler.UpdateVideoScenes]);
 
     return functions;
-  }
-
-  private out(key: string, value: object | string): void {
-    const output = typeof value === 'string' ? value : JSON.stringify(value);
-    new cfn.CfnOutput(this, key, { value: output });
   }
 
   private export(exports: { [key in keyof typeof ExportNames]: string }): void {
